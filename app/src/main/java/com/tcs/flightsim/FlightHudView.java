@@ -46,9 +46,7 @@ public final class FlightHudView extends View {
         setFocusable(true);
     }
 
-    public void setListener(Listener listener) {
-        this.listener = listener;
-    }
+    public void setListener(Listener listener) { this.listener = listener; }
 
     public void setTelemetry(float speed, float altitude, float vertical, float headingValue,
                              float pitch, float roll, float throttleValue,
@@ -65,10 +63,6 @@ public final class FlightHudView extends View {
         postInvalidateOnAnimation();
     }
 
-    public float getThrottle() {
-        return throttle;
-    }
-
     @Override
     protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
@@ -76,10 +70,10 @@ public final class FlightHudView extends View {
         float h = getHeight();
         if (w <= 0 || h <= 0) return;
 
+        // Separate data panels from the three action buttons to avoid overlapping the HUD.
         drawPanel(canvas, 18f * density, 16f * density,
-                Math.min(w * 0.48f, 330f * density), 104f * density);
-        drawPanel(canvas, w - 154f * density, 16f * density, w - 18f * density,
-                104f * density);
+                Math.min(w * 0.36f, 300f * density), 104f * density);
+        drawPanel(canvas, w * 0.39f, 16f * density, w * 0.63f, 104f * density);
 
         text(canvas, "TCS  //  MIG-25PD", 30f * density, 39f * density, 13f * density, true);
         text(canvas, "FLIGHT SYSTEMS  •  LIVE", 30f * density, 59f * density, 9f * density, false);
@@ -88,13 +82,13 @@ public final class FlightHudView extends View {
         text(canvas, String.format(java.util.Locale.US, "ALT  %05.0f m", altitudeMeters),
                 174f * density, 84f * density, 13f * density, true);
 
-        float rightX = w - 141f * density;
+        float dataX = w * 0.405f;
         text(canvas, String.format(java.util.Locale.US, "HDG  %03.0f°", heading),
-                rightX, 42f * density, 12f * density, true);
+                dataX, 42f * density, 12f * density, true);
         text(canvas, String.format(java.util.Locale.US, "V/S  %+04.1f m/s", verticalSpeed),
-                rightX, 64f * density, 11f * density, true);
+                dataX, 64f * density, 11f * density, true);
         text(canvas, String.format(java.util.Locale.US, "PITCH %+03.0f°  BANK %+03.0f°",
-                pitchAngle, rollAngle), rightX, 86f * density, 9f * density, false);
+                pitchAngle, rollAngle), dataX, 86f * density, 9f * density, false);
 
         drawButton(canvas, w * 0.66f, 16f * density, w * 0.76f, 58f * density,
                 wideCamera ? "WIDE" : "CAM", false);
@@ -103,7 +97,6 @@ public final class FlightHudView extends View {
         drawButton(canvas, w * 0.89f, 16f * density, w * 0.985f, 58f * density,
                 "RESET", false);
 
-        // Artificial horizon / attitude reference.
         float cx = w * 0.50f;
         float cy = h * 0.48f;
         paint.setColor(0x5539D4E8);
@@ -115,7 +108,6 @@ public final class FlightHudView extends View {
         canvas.drawLine(cx, cy - 56f * density, cx, cy - 28f * density, paint);
         paint.setStyle(Paint.Style.FILL);
 
-        // Left virtual stick.
         float stickX = w * 0.17f;
         float stickY = h * 0.77f;
         joystickRadius = Math.min(w, h) * 0.105f;
@@ -134,7 +126,6 @@ public final class FlightHudView extends View {
         text(canvas, "FLIGHT STICK", stickX - 42f * density,
                 stickY + joystickRadius * 1.62f, 9f * density, true);
 
-        // Throttle track at the far right.
         float trackX = w * 0.91f;
         float trackTop = h * 0.42f;
         float trackBottom = h * 0.88f;
@@ -213,8 +204,8 @@ public final class FlightHudView extends View {
                     if (listener != null) listener.onCameraPressed();
                 } else if (x < w * 0.885f) {
                     if (listener != null) listener.onGearPressed();
-                } else {
-                    if (listener != null) listener.onResetPressed();
+                } else if (listener != null) {
+                    listener.onResetPressed();
                 }
             } else if (x < w * 0.43f && y > h * 0.48f && joystickPointer == -1) {
                 joystickPointer = id;
